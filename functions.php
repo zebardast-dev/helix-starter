@@ -8,7 +8,23 @@ if (!defined('ABSPATH')) exit;
 |--------------------------------------------------------------------------
 */
 
-require_once __DIR__ . '/vendor/autoload.php';
+$autoload = __DIR__ . '/vendor/autoload.php';
+
+if (!is_readable($autoload)) {
+    add_action('admin_notices', function () {
+        printf(
+            '<div class="notice notice-error"><p>%s</p></div>',
+            esc_html__(
+                'Helix: vendor/autoload.php is missing. Run "composer install" in the theme directory.',
+                'helix'
+            )
+        );
+    });
+
+    return;
+}
+
+require_once $autoload;
 require_once __DIR__ . '/core/constants.php';
 
 /*

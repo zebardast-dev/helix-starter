@@ -35,10 +35,13 @@ return [
     | File Upload Handlers
     |--------------------------------------------------------------------------
     | Handler classes passed to Helix\Media\FileUploader::allow().
+    |
+    | SVG is off by default: it is a document, not an image, and can carry
+    | <script>. Enable it only if uploads are restricted to trusted roles.
     */
 
     'upload_handlers' => [
-        Helix\Media\Handlers\SvgHandler::class,
+        // Helix\Media\Handlers\SvgHandler::class,
     ],
 
     /*
