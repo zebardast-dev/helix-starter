@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-    <h1>{{ __('Search results for:') }} {{ get_search_query() }}</h1>
+    {{-- get_search_query() escapes by default; Blade escapes again. --}}
+    <h1>{{ __('Search results for:') }} {{ get_search_query(false) }}</h1>
 
     @if(have_posts())
         @while(have_posts())

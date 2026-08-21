@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-    <h1>{{ get_the_archive_title() }}</h1>
+    {{-- Returns markup (the prefix is wrapped in a span), so kses not escape. --}}
+    <h1>{!! wp_kses_post(get_the_archive_title()) !!}</h1>
 
     @while(have_posts())
         @php the_post() @endphp
