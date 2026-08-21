@@ -3,7 +3,7 @@
 This guide explains how to set up, develop, and contribute to the HelixPress ecosystem locally.  
 HelixPress is divided into two repositories:
 
-- **`helix-framework`** — the core package (`helix/framework`)
+- **`helix-framework`** — the core package (`zebardast-dev/helix-framework`)
 - **`helix-starter`** — the WordPress starter theme that consumes the framework
 
 ---
@@ -138,11 +138,17 @@ helix-framework/
     └── helpers.php      ← global functions
 
 helix-starter/
-├── functions.php        ← thin bootstrap (~27 lines)
+├── functions.php        ← thin bootstrap
+├── index.php            ← template hierarchy fallback
 ├── config/
 │   ├── app.php          ← services, providers, modules, paths
+│   ├── assets.php
 │   ├── cache.php
 │   └── inspector.php
+├── core/
+│   ├── constants.php    ← HELIX_* paths
+│   ├── helpers.php      ← helix_option(), helix_placeholder_image()
+│   └── commands.php
 ├── app/
 │   ├── View/Components/
 │   ├── View/Composers/
@@ -151,5 +157,19 @@ helix-starter/
 │   └── Setup/
 ├── resources/views/     ← Blade templates
 ├── assets/              ← styles.php, scripts.php, fonts.php
+├── scripts/             ← build pipeline shared by npm run build and dev
+├── languages/           ← .po / .mo files
+├── public/              ← build output (gitignored)
 └── storage/cache/       ← compiled views (gitignored)
 ```
+
+### Build pipeline
+
+`scripts/config.mjs` is the single definition of paths, output naming, the
+SCSS/Tailwind setup and entry discovery. `scripts/build.mjs` (production) and
+`watch.js` (dev) both call `scripts/build-js.mjs` and `scripts/build-css.mjs`,
+so the two modes cannot drift apart.
+
+`resources/js/app.js` is the only JS entry. Add global scripts under
+`resources/js/global/`; component and partial scripts are picked up from
+`resources/views/`.

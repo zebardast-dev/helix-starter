@@ -37,6 +37,13 @@ npm install && npm run build
 npm run dev
 ```
 
+`npm run dev` proxies your local site through browser-sync, guessing the URL
+from the theme's path. Set it explicitly if the guess is wrong:
+
+```bash
+DEV_URL=http://my-site.test npm run dev
+```
+
 Activate the theme from WordPress admin.
 
 ## Local Development (with framework symlink)
