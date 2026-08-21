@@ -12,6 +12,6 @@
 
         <?php the_posts_pagination() ?>
     @else
-        <p>{{ __('Nothing found.') }}</p>
+        <p>{{ __('Nothing found.', 'helix') }}</p>
     @endif
 @endsection

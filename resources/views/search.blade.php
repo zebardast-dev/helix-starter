@@ -2,7 +2,7 @@
 
 @section('content')
     {{-- get_search_query() escapes by default; Blade escapes again. --}}
-    <h1>{{ __('Search results for:') }} {{ get_search_query(false) }}</h1>
+    <h1>{{ __('Search results for:', 'helix') }} {{ get_search_query(false) }}</h1>
 
     @if(have_posts())
         @while(have_posts())
@@ -13,6 +13,6 @@
             </article>
         @endwhile
     @else
-        <p>{{ __('Nothing found.') }}</p>
+        <p>{{ __('Nothing found.', 'helix') }}</p>
     @endif
 @endsection

@@ -52,6 +52,7 @@ return [
     */
 
     'providers' => [
+        App\WordPress\ThemeSupport::class,
         App\WordPress\PageTemplates::class,
     ],
 
