@@ -26,6 +26,7 @@ if (!is_readable($autoload)) {
 
 require_once $autoload;
 require_once __DIR__ . '/core/constants.php';
+require_once __DIR__ . '/core/helpers.php';
 
 /*
 |--------------------------------------------------------------------------

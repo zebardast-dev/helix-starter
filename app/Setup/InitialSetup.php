@@ -122,10 +122,8 @@ class InitialSetup
 
     private static function assignTemplates(array $pageIds): void
     {
-        $dir = get_template_directory() . '/resources/views/templates';
-
         foreach ($pageIds as $slug => $id) {
-            if (!file_exists("{$dir}/{$slug}.blade.php")) {
+            if (!file_exists(get_theme_file_path("resources/views/templates/{$slug}.blade.php"))) {
                 continue;
             }
 

@@ -2,14 +2,21 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('THEME_DIR',  get_template_directory());
-define('THEME_URI',  get_template_directory_uri());
-define('THEME_VERSION', wp_get_theme()->get('Version'));
+/*
+|--------------------------------------------------------------------------
+| Theme Paths
+|--------------------------------------------------------------------------
+| get_theme_file_*() checks the child theme before the parent; the
+| get_template_*() equivalents always resolve to the parent.
+*/
 
-define('ASSETS_URI', THEME_URI  . '/public');
-define('ASSETS_DIR', THEME_DIR  . '/public');
-define('IMAGES_URI', ASSETS_URI . '/images');
-define('NO_IMAGE',   IMAGES_URI . '/no-image.png');
+define('HELIX_THEME_DIR', get_theme_file_path());
+define('HELIX_THEME_URI', get_theme_file_uri());
 
-define('OPTIONS_KEY', 'theme_options');
-define('OPTIONS',     get_option(OPTIONS_KEY, []));
+define('HELIX_ASSETS_DIR', get_theme_file_path('public'));
+define('HELIX_ASSETS_URI', get_theme_file_uri('public'));
+define('HELIX_IMAGES_URI', get_theme_file_uri('public/images'));
+
+define('HELIX_THEME_VERSION', wp_get_theme()->get('Version'));
+
+define('HELIX_OPTIONS_KEY', 'theme_options');
