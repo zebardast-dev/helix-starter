@@ -129,6 +129,10 @@ HelixPress was developed through a human-AI collaborative workflow.
 
 *This project reflects human-led design decisions, with AI utilized as a development partner for drafting, research, and implementation.*
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
 MIT
