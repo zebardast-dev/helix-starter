@@ -122,13 +122,14 @@ class InitialSetup
 
     private static function assignTemplates(array $pageIds): void
     {
-        $dir = get_template_directory();
+        $dir = get_template_directory() . '/resources/views/templates';
 
         foreach ($pageIds as $slug => $id) {
-            $template = "blade-template-{$slug}.blade.php";
-            if (file_exists("{$dir}/{$template}")) {
-                update_post_meta($id, '_wp_page_template', $template);
+            if (!file_exists("{$dir}/{$slug}.blade.php")) {
+                continue;
             }
+
+            update_post_meta($id, '_wp_page_template', "blade-template-{$slug}.blade.php");
         }
     }
 
