@@ -52,6 +52,30 @@ git update-index --assume-unchanged composer.json
 composer install
 ```
 
+## Server Hardening
+
+The theme ships an `.htaccess` (Apache) and a `web.config` (IIS) that deny direct
+HTTP access to `.env`, Blade sources, PHP classes, logs and build scripts. Only
+`style.css` and the compiled assets under `public/` stay reachable.
+
+Nginx ignores both files — add this to the server block instead:
+
+```nginx
+location ~* /wp-content/themes/[^/]+/(app|assets|bootstrap|config|core|resources|scripts|storage|vendor)/ {
+    deny all;
+}
+
+location ~* /wp-content/themes/[^/]+/(\.|helix$|watch\.js|vite\.config\.js|postcss\.config\.mjs|.*\.(json|lock|md|ya?ml|example)$) {
+    deny all;
+}
+```
+
+Verify after deploying — this must return 403 or 404, never the file contents:
+
+```bash
+curl -I https://example.com/wp-content/themes/my-theme/.env
+```
+
 ## CLI
 
 ```bash

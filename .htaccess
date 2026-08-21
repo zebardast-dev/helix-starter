@@ -1,0 +1,31 @@
+# Deny direct HTTP access to theme internals. Only style.css and the compiled
+# assets under public/ need to be reachable.
+
+# Dotfiles, .env above all.
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Manifests, docs, build config, the extensionless CLI entry point.
+# FilesMatch is recursive, so .js and .css are deliberately absent.
+<FilesMatch "(^helix$|^watch\.js$|^vite\.config\.js$|^postcss\.config\.mjs$|\.(json|lock|md|yml|yaml|example)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Source directories.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|assets|bootstrap|config|core|resources|scripts|storage|vendor)/ - [F,L]
+</IfModule>
