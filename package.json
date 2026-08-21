@@ -4,13 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "node --no-deprecation watch.js",
-    "build": "vite build"
+    "build": "node scripts/build.mjs"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",
     "browser-sync": "^3.0.4",
     "chokidar": "^5.0.0",
-    "glob": "^11.0.0",
+    "glob": "^13.0.0",
     "postcss": "^8.5.0",
     "sass-embedded": "^1.80.0",
     "tailwindcss": "^4.1.0",
