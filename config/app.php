@@ -26,8 +26,6 @@ return [
     'services' => [
         Helix\Theme\Setup::class,
         Helix\Theme\Assets::class,
-        Helix\Theme\Sidebars::class,
-        Helix\Support\Cleanup::class,
     ],
 
     /*

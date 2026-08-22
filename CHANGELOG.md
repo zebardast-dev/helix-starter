@@ -5,6 +5,19 @@ All notable changes to Helix Starter are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project follows [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-08-22
+
+### Fixed
+
+- **The theme white-screened after updating the framework.** `config/app.php`
+  still listed `Helix\Theme\Sidebars` and `Helix\Support\Cleanup` in `services`,
+  which framework 1.1.0 removed. The framework instantiates every name in that
+  list, so the boot aborted with an uncaught `BindingResolutionException` on
+  every request, and the `^1.0` constraint meant `composer update` walked right
+  into it. Both entries are gone; they were empty classes and did nothing.
+- The framework constraint is now `^1.2.1`, the release that also makes the boot
+  skip unknown class names instead of failing.
+
 ## [1.1.0] - 2026-08-22
 
 A security and structure pass over the whole starter. Nothing in the public
@@ -142,6 +155,7 @@ curl -I https://example.com/wp-content/themes/my-theme/.env
 Initial release: Blade templating, Vite + Tailwind v4 + SCSS build pipeline
 with auto-discovered page entries, and `@apply` support inside component SCSS.
 
+[1.1.1]: https://github.com/zebardast-dev/helix-starter/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/zebardast-dev/helix-starter/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/zebardast-dev/helix-starter/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/zebardast-dev/helix-starter/compare/v1.0.1...v1.0.2
