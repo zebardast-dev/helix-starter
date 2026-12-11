@@ -31,8 +31,14 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Start loopback-only MySQL fixture
+      - name: Install and exercise WordPress on Windows Apache and MySQL
         shell: pwsh
+        env:
+          WP_VERSION: '6.9.4'
+          DB_PORT: '13306'
+          DB_USER: helix_ci
+          DB_PASSWORD: helix_ci_password
+          FRAMEWORK_SHA: 864738f8f589d3ce4ae3439b9f7dc70cd99de44d
         run: |
           $ErrorActionPreference = 'Stop'
           $bins = @(Get-ChildItem 'C:\Program Files\MySQL','C:\tools' -Filter mysqld.exe -Recurse -ErrorAction SilentlyContinue)
@@ -60,19 +66,12 @@ jobs:
           if (!$ready) { Get-Content (Join-Path $env:RUNNER_TEMP mysql.stderr); throw 'MySQL did not listen' }
           & $mysql -h 127.0.0.1 -P 13306 -u root -e "SELECT VERSION(); CREATE DATABASE helix_ci CHARACTER SET utf8mb4; CREATE USER 'helix_ci'@'localhost' IDENTIFIED BY 'helix_ci_password'; GRANT ALL ON helix_ci.* TO 'helix_ci'@'localhost'; CREATE USER 'helix_ci'@'127.0.0.1' IDENTIFIED BY 'helix_ci_password'; GRANT ALL ON helix_ci.* TO 'helix_ci'@'127.0.0.1';"
           if ($LASTEXITCODE -ne 0) { throw 'MySQL fixture setup failed' }
-      - name: Install and exercise WordPress on Apache
-        shell: bash
-        working-directory: starter
-        env:
-          WP_VERSION: '6.9.4'
-          DB_PORT: '13306'
-          DB_USER: helix_ci
-          DB_PASSWORD: helix_ci_password
-          FRAMEWORK_SHA: 864738f8f589d3ce4ae3439b9f7dc70cd99de44d
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = 5ea50fc852e6b939f88f8bbcb3933e32c79db488
-          cat > .github/ci/windows-runtime.sh <<'HELIX_SCRIPT'
+          php -r '$m = new mysqli("127.0.0.1", getenv("DB_USER"), getenv("DB_PASSWORD"), "helix_ci", (int) getenv("DB_PORT")); echo $m->server_info, PHP_EOL;'
+          if ($LASTEXITCODE -ne 0) { throw 'PHP could not connect to the fixture database' }
+          Remove-Item Env:COMPOSER_NO_AUDIT -ErrorAction SilentlyContinue
+          Set-Location starter
+          if ((git rev-parse HEAD) -ne '5ea50fc852e6b939f88f8bbcb3933e32c79db488') { throw 'Unexpected Starter commit' }
+          @'
           #!/usr/bin/env bash
           set -euo pipefail
           
@@ -187,6 +186,7 @@ jobs:
             # The template does not commit a Composer lock; resolve the supported graph without bypassing advisories.
             composer update --no-interaction --no-progress --prefer-dist --no-dev --no-scripts --no-plugins
             composer check-platform-reqs
+            composer audit --locked
             composer show zebardast-dev/helix-framework
             npm ci --no-audit --no-fund
             npm run build
@@ -323,5 +323,11 @@ jobs:
           fi
           pass 'No PHP fatal or renderer fallback on the exercised routes'
           printf 'Starter WordPress/Apache/MySQL smoke passed: %d checks.\n' "$passed"
-          HELIX_SCRIPT
-          bash .github/ci/windows-runtime.sh
+          '@ | Set-Content -Encoding utf8NoBOM .github/ci/windows-runtime.sh
+          try {
+            bash -c "sed -i 's/\r$//' .github/ci/windows-runtime.sh && bash .github/ci/windows-runtime.sh"
+            if ($LASTEXITCODE -ne 0) { throw 'Windows WordPress checks failed' }
+          } catch {
+            Get-Content (Join-Path $env:RUNNER_TEMP mysql.stderr) -Tail 30
+            throw
+          }
