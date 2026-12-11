@@ -2,16 +2,18 @@
 
 `zebardast-dev/helix-starter`
 
-A production-ready starter theme built on HelixPress Framework.
+A WordPress starter theme built on Helix Framework, with Blade views, an asset build, and optional demo setup.
 
-## Requirements
+## Requirements on `main`
 
-- PHP 8.2 or later (runtime tested on PHP 8.2.36 and 8.4.28)
+- PHP 8.2 or later
 - WordPress 6.0+
 - Node.js 22 or later and npm (asset builds verified on Node.js 22 and 24)
 - Composer
 
 > Use a maintained PHP release for new installations. Do not bypass Composer security or platform checks.
+
+> **Tagged release vs. `main`:** `composer create-project` below installs a compatible tagged release. Merges to `main` do not update existing tags. Before activating a published tag on an existing site, check the [release notes](https://github.com/zebardast-dev/helix-starter/releases) for its setup behavior and test with a backup on staging.
 
 ## Quick Start
 
@@ -33,7 +35,7 @@ cp .env.example .env
 
 ```bash
 # Production build
-npm install && npm run build
+npm ci && npm run build
 
 # Dev mode with live reload
 npm run dev
@@ -48,9 +50,9 @@ DEV_URL=http://my-site.test npm run dev
 
 Activate the theme from WordPress admin.
 
-## Optional demo setup
+## Optional demo setup on `main`
 
-Activation is non-destructive by default. It does not seed pages or menus,
+Activation on `main` is non-destructive by default. It does not seed pages or menus,
 change Reading, Permalinks or Discussion, or delete posts, comments, and the
 Privacy Policy page.
 
@@ -178,30 +180,21 @@ php helix make:composer Home
 php helix db:seed
 ```
 
+## Verification
+
+From the theme directory in a disposable WordPress installation, after following Quick Start:
+
+```bash
+composer check-platform-reqs
+composer audit --locked
+php helix list
+```
+
+On PHP 8.2.36, a clean install from this branch resolved the published Helix Framework v1.2.1. On WordPress 6.9.4, activation, the homepage, and a new post passed with that tagged Framework. The merged Starter and Framework source also passed the same smoke test when paired locally. This test does not turn the untagged Framework `main` into a Composer release.
+
 ## Documentation
 
-Welcome to the HelixPress documentation.
-
-The full documentation is currently being prepared. In the meantime, you can use the official docs portal below to explore the available guides and topics.
-
-**Official Documentation:**  
-[https://helix.runflare.run/](https://helix.runflare.run/)
-
-### Topics coming soon
-
-- Getting Started
-- Configuration
-- Blade Templates
-- Components
-- View Composers
-- Models and Queries
-- Assets
-- Custom Post Types
-- CLI and Seeders
-- Inspector
-- WooCommerce
-- Actions and Filters
-- File Uploads
+See the [public HelixPress guides](https://helix.runflare.run/) and the companion [Helix Framework README](https://github.com/zebardast-dev/helix-framework#readme). Check [CHANGELOG.md](CHANGELOG.md) for differences between the source branch and tagged releases.
 
 ## Credits
 
