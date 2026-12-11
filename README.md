@@ -8,8 +8,10 @@ A production-ready starter theme built on HelixPress Framework.
 
 - PHP 8.1+
 - WordPress 6.0+
-- Node.js & npm (for asset compilation)
+- Node.js 22 or later and npm (asset builds verified on Node.js 22 and 24)
 - Composer
+
+> **Clean-install compatibility:** the Composer metadata still declares PHP 8.1, but this dependency graph is currently blocked by Composer security advisories on PHP 8.1. Do not bypass advisories. Use a tested, maintained PHP version for a new installation.
 
 ## Quick Start
 
