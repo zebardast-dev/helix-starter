@@ -73,7 +73,7 @@ class PageTemplates
         $content = @file_get_contents($path) ?: '';
 
         if (preg_match('/Template Name:\s*(.+)/', $content, $m)) {
-            return trim($m[1]);
+            return trim(preg_replace('/(?:--}}|\*\/)\s*$/', '', $m[1]));
         }
 
         return ucwords(str_replace(['-', '_', '.blade.php'], [' ', ' ', ''], basename($path)));
