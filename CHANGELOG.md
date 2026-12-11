@@ -5,6 +5,12 @@ All notable changes to Helix Starter are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- PHP 8.2 is now the minimum supported version.
+
 ## [1.1.1] - 2026-08-22
 
 ### Fixed
