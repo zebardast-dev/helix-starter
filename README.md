@@ -46,6 +46,89 @@ DEV_URL=http://my-site.test npm run dev
 
 Activate the theme from WordPress admin.
 
+## Optional demo setup
+
+Activation is non-destructive by default. It does not seed pages or menus,
+change Reading, Permalinks or Discussion, or delete posts, comments, and the
+Privacy Policy page.
+
+Each project can copy and edit [`config/demo_setup.php`](config/demo_setup.php).
+Set `enabled` to `true`, then choose which entries to keep under `pages`
+(Home, About, Blog, Contact by default). Set `reading` or `menu` to `false`
+to skip that step. A blank `posts_page` means no Blog assignment. Reading
+assignments require a newly created front page and default, unset WordPress
+Reading options. Menu items reference only pages created by that run. A
+matching existing page slug, matching menu name, or occupied menu location is
+left untouched; configure such items manually in WordPress.
+
+- **Existing site:** open **Tools → Helix Demo Setup** to review and explicitly
+  apply once. The tool requires a site administrator. Previewing does not write.
+- **New projects:** additionally set `apply_on_fresh_activation` to `true` before
+  activating the theme as an administrator. An activation with unrecognized
+  content or settings skips automatic setup; the administrator can still use
+  the Tools screen. This check is deliberately conservative (for example, some
+  localized starter content is not recognized).
+- **Gravatar:** `disable_gravatar` disables WordPress core avatar rendering
+  while this active theme's demo config is enabled. It hides local core avatars
+  as well, does not rewrite Discussion settings, and cannot block third-party
+  avatar calls that ignore WordPress settings. The flag is optional.
+
+Demo writes are attempted once per site and active theme directory, including
+failed or interrupted attempts. Disabling setup later hides the tool and
+restores normal avatar behavior; it does not remove created content or undo
+Reading or menu changes. Resolve any reported partial setup in WordPress.
+Legacy activations that already deleted content are not reversed; restore
+any missing originals from a backup.
+
+### Adding a project-specific step
+
+To add another page using the existing runner, add the following row under
+`pages` in `config/demo_setup.php`:
+
+```php
+'faq' => ['title' => 'Frequently Asked Questions'],
+```
+
+To include it in the demo menu, add `'faq'` to the existing `menu.pages` array.
+If `faq` already exists, setup skips it rather than editing it. Choose the
+page before applying; completed setup intentionally does not run again.
+
+The supplied runner and preview cover only the built-in page, Reading, and menu
+steps. Keep additional behavior in your project rather than changing
+`InitialSetup` or assuming arbitrary callback keys are supported.
+
+For example, put the following in `scripts/project-demo-step.php` in your theme
+and run it explicitly with WP-CLI **after** reviewing the built-in demo setup.
+It adds a project-owned default for a custom component without changing an
+existing value. The component must opt in to reading that option itself.
+
+```php
+<?php
+
+if (!defined('WP_CLI') || !WP_CLI) {
+    exit;
+}
+
+if (!in_array(wp_get_environment_type(), ['local', 'development'], true)) {
+    WP_CLI::error('This example only runs on local or development sites.');
+}
+
+if (add_option('my_project_demo_cta_label', 'Explore the demo', '', false)) {
+    WP_CLI::success('Project demo CTA default added.');
+} else {
+    WP_CLI::log('No change; the setting may already exist.');
+}
+```
+
+Run from the WordPress root, replacing the theme folder:
+
+```bash
+wp eval-file wp-content/themes/my-theme/scripts/project-demo-step.php
+```
+
+This example is documentation only. It does not add a built-in step, change
+the dashboard preview, run on activation, or undo changes when disabled.
+
 ## Local Development (with framework symlink)
 
 To work on the framework and starter simultaneously, symlink the local framework:
