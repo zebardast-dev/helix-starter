@@ -2,6 +2,9 @@
   "name": "helix-starter",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "node --no-deprecation watch.js",
     "build": "node scripts/build.mjs"
