@@ -1,0 +1,107 @@
+name: WordPress MariaDB smoke
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      framework_sha:
+        description: 'Optional exact Helix Framework commit for a pre-release integration run'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  wordpress:
+    name: WordPress ${{ matrix.wordpress }} / PHP ${{ matrix.php }} / Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - wordpress: '6.0'
+            php: '8.2'
+            node: '22'
+          - wordpress: '6.9.4'
+            php: '8.4'
+            node: '24'
+
+    services:
+      mariadb:
+        image: mariadb:11.4
+        # Disposable service credentials; no repository secrets or external DB.
+        env:
+          MARIADB_ROOT_PASSWORD: helix_ci_root
+          MARIADB_DATABASE: helix_ci
+          MARIADB_USER: helix_ci
+          MARIADB_PASSWORD: helix_ci_password
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: starter
+          persist-credentials: false
+
+      - name: Select Framework for the integration test
+        id: framework
+        shell: bash
+        env:
+          FRAMEWORK_SHA: ${{ inputs.framework_sha }}
+        run: |
+          # Before the paired 2.0 release is indexed, test the known merged
+          # Framework fixes with Starter. After the constraint moves to 2.x,
+          # the default CI path resolves the real tagged Composer dependency.
+          constraint="$(jq -er '.require["zebardast-dev/helix-framework"]' starter/composer.json)"
+          if [[ -z "$FRAMEWORK_SHA" && "$constraint" == '^1.2.1' ]]; then
+            FRAMEWORK_SHA=4c270863e3332ec9e93e8c202417d98e1de13a21
+          fi
+          if [[ -z "$FRAMEWORK_SHA" ]]; then
+            exit 0
+          fi
+          if [[ ! "$FRAMEWORK_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::framework_sha must be a full lowercase Git commit SHA from helix-framework"
+            exit 1
+          fi
+          echo "sha=$FRAMEWORK_SHA" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        if: steps.framework.outputs.sha != ''
+        with:
+          repository: zebardast-dev/helix-framework
+          ref: ${{ steps.framework.outputs.sha }}
+          path: framework
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, mbstring, curl, dom, intl, tokenizer, zip
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Verify Starter on native MariaDB
+        shell: bash
+        working-directory: starter
+        env:
+          WP_VERSION: ${{ matrix.wordpress }}
+          DB_PORT: ${{ job.services.mariadb.ports[3306] }}
+          DB_USER: helix_ci
+          DB_PASSWORD: helix_ci_password
+          FRAMEWORK_SHA: ${{ steps.framework.outputs.sha }}
+        run: ./.github/ci/starter-smoke.sh
