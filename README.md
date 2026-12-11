@@ -190,7 +190,7 @@ composer audit --locked
 php helix list
 ```
 
-On PHP 8.2.36, a clean install from this branch resolved the published Helix Framework v1.2.1. On WordPress 6.9.4, activation, the homepage, and a new post passed with that tagged Framework. The merged Starter and Framework source also passed the same smoke test when paired locally. This test does not turn the untagged Framework `main` into a Composer release.
+Starter 2.x requires Helix Framework 2.x. Composer resolves the published framework from Packagist; a local framework checkout is not required for a standard install.
 
 ## Documentation
 

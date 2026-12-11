@@ -7,9 +7,12 @@ the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-11
+
 ### Changed
 
 - PHP 8.2 is now the minimum supported version.
+- The Starter now installs Helix Framework 2.x from Packagist.
 
 ## [1.1.1] - 2026-08-22
 
